@@ -20,13 +20,7 @@
                 {% endfor %}
             </div>
 
-            <section class="paginator">
-                <button>1</button>
-                <button>2</button>
-                <button>3</button>
-                <button class="no_click">...</button>
-                <button>53</button>
-            </section>
+            {% include "paginator.html" with page_obj=page_obj %}
         </main>
     
         {% include "aside.html" %}

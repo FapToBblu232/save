@@ -19,7 +19,7 @@ PROJECT_NAME = "question_project"
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 config = ConfigParser(interpolation=ExtendedInterpolation())
-config.read(os.path.join(BASE_DIR, PROJECT_NAME, 'prod.conf'))
+config.read(os.path.join(BASE_DIR, PROJECT_NAME, 'prod.conf'), encoding='utf-8')
 
 DEBUG = config.getboolean("common", "DEBUG", fallback=False)
 SECRET_KEY = config.get("secret", "SECRET_KEY", fallback="!secret_key!")
@@ -91,14 +91,27 @@ WSGI_APPLICATION = 'question_project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+print("\n=== DB connection debug ===")
+for key in ["NAME", "USER", "PASSWORD", "HOST", "PORT"]:
+    value = config.get("database", key, fallback=None)
+    print(f"{key} -> {repr(value)}")
+print("===========================\n")
+
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': config.get("database", "NAME", fallback="questions"),
+        'USER': config.get("database", "USER", fallback="my_user"),
+        'PASSWORD': config.get("database", "PASSWORD", fallback="asdfq1w2"),
+        'HOST': config.get("database", "HOST", fallback="127.0.0.1"),
+        'PORT': config.get("database", "PORT", fallback="5432"),
+        'OPTIONS': {
+            # Принудительно используем UTF-8 для клиента
+            'options': '-c client_encoding=UTF8',
+        },
     }
 }
-
-
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 

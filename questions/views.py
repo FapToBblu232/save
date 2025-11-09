@@ -51,7 +51,8 @@ def hot_view(request):
     return render(request, "index.html", context={"page_obj": page, "question_list": page.object_list})
 
 def tag_view(request, tag):
-    return render(request, "tag.html", context={"question_list": QUESTIONS, "tag": tag})
+    page = paginate(QUESTIONS, request)
+    return render(request, "tag.html", context={"page_obj": page, "question_list": page.object_list, "tag": tag})
 
 def login_view(request):
     return render(request, "login.html")
