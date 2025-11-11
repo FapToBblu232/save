@@ -21,10 +21,15 @@ input.search {
     margin: auto;
 }
 .profile {
+    display: flex;
     width: 150px;
     flex-shrink: 0;
     display: flex;
     gap: 16px;
+}
+.profile>div {
+    display: flex;
+    flex-direction: column;
 }
 .avatar {
     width: 40px;

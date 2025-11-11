@@ -91,13 +91,6 @@ WSGI_APPLICATION = 'question_project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-print("\n=== DB connection debug ===")
-for key in ["NAME", "USER", "PASSWORD", "HOST", "PORT"]:
-    value = config.get("database", key, fallback=None)
-    print(f"{key} -> {repr(value)}")
-print("===========================\n")
-
-
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -105,11 +98,7 @@ DATABASES = {
         'USER': config.get("database", "USER", fallback="my_user"),
         'PASSWORD': config.get("database", "PASSWORD", fallback="asdfq1w2"),
         'HOST': config.get("database", "HOST", fallback="127.0.0.1"),
-        'PORT': config.get("database", "PORT", fallback="5432"),
-        'OPTIONS': {
-            # Принудительно используем UTF-8 для клиента
-            'options': '-c client_encoding=UTF8',
-        },
+        'PORT': config.get("database", "PORT", fallback="5555"),
     }
 }
 # Password validation
@@ -155,3 +144,4 @@ STATICFILES_DIRS = [
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000

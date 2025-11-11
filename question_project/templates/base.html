@@ -32,7 +32,7 @@
             <div class="profile">
                 <img src="{% static 'questions/img/avatar.jpg' %}" alt="Dr.Pepper profile avatar" class="avatar">
                 <div>
-                    <div class="name">Dr.Pepper</div>
+                    <div class="name">{{user.username}}</div>
                     <a href="{% url "settings_view" %}" class="settings">settings</a>
                     <a href="#" class="log out">log out</a>
                 </div>

@@ -3,6 +3,8 @@ from django.views import View
 from django.views.generic import TemplateView
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 import random
+from questions.models import Question, Answer
+from django.db.models import Count
 
 QUESTIONS = []
 for i in range(61):
@@ -38,30 +40,72 @@ def paginate(objects_list, request, per_page=10):
     return page
 
 # Create your views here.
-def index_view(request):
-    page = paginate(QUESTIONS, request)
-    return render(request, "index.html", context={"page_obj": page, "question_list": page.object_list})
+class IndexView(TemplateView):
+    template_name = "index.html"
 
-def question_view(request, pk):
-    return render(request, "question.html", context={"question": QUESTIONS[pk], "answers": ANSWERS})
+    #Question.active.all()
 
-def hot_view(request):
-    sorted_list = sorted(QUESTIONS, key=lambda x: x["likes"], reverse=True)
-    page = paginate(sorted_list, request)
-    return render(request, "index.html", context={"page_obj": page, "question_list": page.object_list})
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        questions = Question.objects.new()
+        page = paginate(questions, self.request)
+        context["page_obj"] = page
+        context["question_list"] = page.object_list
+        return context
 
-def tag_view(request, tag):
-    page = paginate(QUESTIONS, request)
-    return render(request, "tag.html", context={"page_obj": page, "question_list": page.object_list, "tag": tag})
 
-def login_view(request):
-    return render(request, "login.html")
+class QuestionView(TemplateView):
+    template_name = "question.html"
 
-def signup_view(request):
-    return render(request, "register.html")
 
-def ask_view(request):
-    return render(request, "new_question.html")
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        pk = kwargs.get("pk")
+        question = Question.objects.by_id(pk)
 
-def settings_view(request):
-    return render(request, "settings.html")
+        context["question"] = question
+        context["answers"] = question.answer_set.all()
+        return context
+
+
+class HotView(TemplateView):
+    template_name = "index.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        questions = Question.objects.hot()
+        page = paginate(questions, self.request)
+        context["page_obj"] = page
+        context["question_list"] = page.object_list
+        return context
+
+
+class TagView(TemplateView):
+    """Вопросы по тегу"""
+    template_name = "tag.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        tag = kwargs.get("tag")
+        questions = Question.objects.get_by_tag(tag)
+        page = paginate(questions, self.request)
+        context["page_obj"] = page
+        context["question_list"] = page.object_list
+        context["tag"] = tag
+        return context
+
+
+class LoginView(TemplateView):
+    template_name = "login.html"
+
+
+class SignupView(TemplateView):
+    template_name = "register.html"
+
+
+class AskView(TemplateView):
+    template_name = "new_question.html"
+
+
+class SettingsView(TemplateView):
+    template_name = "settings.html"
