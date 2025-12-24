@@ -11,7 +11,8 @@
             <section class="new_question">
                 <h3>New Question</h3>
             </section>
-            <form action="/api/question", method="post">
+            <form action="{% url 'ask_view' %}", method="post">
+                {% csrf_token %}
                 <section class="form">
                     <ul>
                         <li>

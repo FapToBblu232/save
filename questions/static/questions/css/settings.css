@@ -38,9 +38,31 @@ ul>li>input {
     flex-direction: column;
     gap: 8px;
 }
-.path>input {
-    flex: 1;
-    min-width: 0; 
+.path {
+    display: flex;
+    align-items: center;   /* выравнивание по вертикали */
+    gap: 8px;              /* расстояние между кнопкой и полем */
+}
+
+.path input[type="text"] {
+    flex: 1;               /* текстовое поле занимает всё доступное место */
+    padding: 6px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.path button.choose {
+    padding: 6px;
+    border: none;
+    border-radius: 4px;
+    background-color: blueviolet;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.path button.choose:hover {
+    background-color: darkviolet;
 }
 .save_button {
     cursor: pointer;

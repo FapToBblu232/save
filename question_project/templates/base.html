@@ -26,7 +26,8 @@
             <a href="{% url "index_question_view" %}">AskPupkin</a>
         </h3>
         <input type="text" class="search" placeholder="Search">
-        <button class="ask">Ask</button>
+        <button class="ask" onclick="location.href='{% url 'ask_view' %}'">Ask</button>
+
 
         {% if user.is_authenticated %}
             <div class="profile">
@@ -34,7 +35,10 @@
                 <div>
                     <div class="name">{{user.username}}</div>
                     <a href="{% url "settings_view" %}" class="settings">settings</a>
-                    <a href="#" class="log out">log out</a>
+                    <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="logout">log out</button>
+                    </form>
                 </div>
             </div>
         {% else %}

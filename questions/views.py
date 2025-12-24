@@ -1,10 +1,16 @@
+import random
 from django.shortcuts import render
 from django.views import View
 from django.views.generic import TemplateView
+from django.views.generic import FormView
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-import random
-from questions.models import Question, Answer
+from questions.forms import AnswerForm, AskForm, LoginForm, ProfileForm, SignupForm
+from questions.models import Question, Answer, UserProfile
 from django.db.models import Count
+from django.contrib.auth import login
+from django.contrib.auth import logout
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect
 
 QUESTIONS = []
 for i in range(61):
@@ -54,19 +60,36 @@ class IndexView(TemplateView):
         return context
 
 
-class QuestionView(TemplateView):
-    template_name = "question.html"
-
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        pk = kwargs.get("pk")
+class QuestionView(View):
+    def get(self, request, pk):
         question = Question.objects.by_id(pk)
+        form = AnswerForm()
+        return render(request, "question.html", {
+            "question": question,
+            "answers": question.answer_set.all(),
+            "form": form
+        })
 
-        context["question"] = question
-        context["answers"] = question.answer_set.all()
-        return context
+    def post(self, request, pk):
+        if not request.user.is_authenticated:
+            return redirect("/login/?continue=" + request.path)
 
+        question = Question.objects.by_id(pk)
+        form = AnswerForm(request.POST)
+
+        if form.is_valid():
+            answer = form.save(commit=False)
+            answer.author = request.user
+            answer.question = question
+            answer.save()
+            return redirect(f"/question/{pk}/#answer-{answer.id}")
+
+        return render(request, "question.html", {
+            "question": question,
+            "answers": question.answer_set.all(),
+            "form": form
+        })
+    
 
 class HotView(TemplateView):
     template_name = "index.html"
@@ -95,17 +118,54 @@ class TagView(TemplateView):
         return context
 
 
-class LoginView(TemplateView):
+class LoginView(FormView):
     template_name = "login.html"
+    form_class = LoginForm
 
+    def form_valid(self, form):
+        login(self.request, form.user)
+        redirect_to = self.request.GET.get("continue", "/")
+        return redirect(redirect_to)
 
-class SignupView(TemplateView):
+class SignupView(FormView):
     template_name = "register.html"
+    form_class = SignupForm
+
+    def form_valid(self, form):
+        user = form.save()
+        UserProfile.objects.create(user=user, nickname=user.username, avatar="")
+        login(self.request, user)
+        return redirect("/")
+    
+def logout_view(request):
+    logout(request)
+    return redirect(request.META.get("HTTP_REFERER", "/"))
+
+@login_required
+def settings_view(request):
+    profile, created = UserProfile.objects.get_or_create(
+        user=request.user,
+        defaults={"nickname": request.user.username, "avatar": ""}
+    )
+    
+    form = ProfileForm(request.POST or None, request.FILES or None, instance=profile)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("settings_view")
+
+    return render(request, "settings.html", {"form": form})
 
 
-class AskView(TemplateView):
-    template_name = "new_question.html"
+@login_required
+def ask_view(request):
+    form = AskForm(request.POST or None)
 
+    if request.method == "POST" and form.is_valid():
+        q = form.save(commit=False)
+        q.author = request.user
+        q.save()
+        form.save_m2m()
+        return redirect("question_view", pk=q.id)
 
-class SettingsView(TemplateView):
-    template_name = "settings.html"
+    return render(request, "new_question.html", {"form": form})

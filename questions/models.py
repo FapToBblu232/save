@@ -9,7 +9,7 @@ from questions.managers import ActiveCheck, QuestionManager
 class UserProfile(models.Model):
     avatar = models.CharField(verbose_name="Аватарка пользователя", max_length=255)
     nickname = models.CharField(verbose_name="Никнейм пользователя", max_length=255)
-    user = models.ForeignKey(User, verbose_name="Пользователь", on_delete=models.CASCADE)
+    user = models.OneToOneField(User, verbose_name="Пользователь", on_delete=models.CASCADE)
 
     def __str__(self):
         return f"{self.id} / Профиль пользователя {self.user}"
